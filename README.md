@@ -57,6 +57,20 @@ Here is the list of included aliases and what they do:
 ### Utility
 - `git undo` : Undoes your last commit but keeps the files staged so you can edit them or commit them again (`git reset --soft HEAD~1`)
 
+## Testing 🧪
+
+Smoke tests run with plain `bash` (no extra tooling) and use a throwaway `HOME`, so your real `~/.gitconfig` is never touched:
+
+```bash
+bash tests/install_test.sh
+```
+
+CI runs the same script plus `shellcheck` on every push/PR to `master`.
+
+## Packaging
+
+There is no Homebrew/Scoop/AUR package yet. Publishing one requires a maintainer-owned distribution channel outside this repo (a Homebrew tap repo or `homebrew/core` PR, a Scoop bucket, or an AUR account with an SSH key), so it is not automated here.
+
 ## In depth
 
 ### git undo
