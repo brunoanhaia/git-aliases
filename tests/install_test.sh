@@ -39,8 +39,12 @@ check "inject: alias count" \
 
 # 3. abort (option 2 outside the repo)
 H=$(fresh_home abort)
-out=$(cd "$TMP" && printf '2\n' | HOME="$H" bash "$REPO_DIR/install.sh" 2>&1)
-[ $? -ne 0 ] && pass "abort: exits non-zero" || fail "abort: exit code was 0"
+if out=$(cd "$TMP" && printf '2\n' | HOME="$H" bash "$REPO_DIR/install.sh" 2>&1); then
+    fail "abort: exit code was 0"
+else
+    pass "abort: exits non-zero"
+fi
+check "abort: message" "$(printf '%s' "$out" | grep -c 'aborted')" "1"
 check "abort: no aliases written" \
     "$(HOME="$H" git config --global --get-regexp '^alias\.' 2>/dev/null)" ""
 
@@ -57,14 +61,14 @@ echo more >> f
 check "alias st: shows modified file" "$(git st | grep -c '^ M f')" "1"
 check "alias di: shows diff" "$(git di | grep -c '^+more')" "1"
 git add f && git co -q -m second
-git ll | grep -q 'f$' && pass "alias ll: lists file stats" || fail "alias ll failed"
+if git ll | grep -q 'f$'; then pass "alias ll: lists file stats"; else fail "alias ll failed"; fi
 check "alias hist: logs subject" "$(git hist | grep -c 'second')" "1"
-git tree | grep -q 'second' && pass "alias tree: renders graph" || fail "alias tree failed"
+if git tree | grep -q 'second'; then pass "alias tree: renders graph"; else fail "alias tree failed"; fi
 git undo -q
 check "alias undo: HEAD back to init" "$(git log -1 --pretty=%s)" "init"
 git ch -q -b other
 check "alias ch/br: branch created and listed" "$(git br | grep -c 'other')" "1"
-git sh --stat -q HEAD >/dev/null 2>&1 && pass "alias sh: shows commit" || fail "alias sh failed"
+if git sh --stat -q HEAD >/dev/null 2>&1; then pass "alias sh: shows commit"; else fail "alias sh failed"; fi
 
 # 5. hr (reset --hard @{u}) against a bare remote
 git ch -q master
