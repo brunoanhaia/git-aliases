@@ -18,7 +18,7 @@ else
     echo "2) Abort"
 fi
 
-read -p "Select an option: " OPTION
+read -r -p "Select an option: " OPTION
 
 if [ "$HAS_LOCAL_CONFIG" = true ] && [ "$OPTION" == "1" ]; then
     CONFIG_PATH="$(pwd)/git-aliases.config"
@@ -26,7 +26,7 @@ if [ "$HAS_LOCAL_CONFIG" = true ] && [ "$OPTION" == "1" ]; then
     echo "✅ Aliases installed successfully via include!"
     echo "They will stay up-to-date whenever you pull changes to this repository."
     
-elif [ \( "$HAS_LOCAL_CONFIG" = true -a "$OPTION" == "2" \) -o \( "$HAS_LOCAL_CONFIG" = false -a "$OPTION" == "1" \) ]; then
+elif { [ "$HAS_LOCAL_CONFIG" = true ] && [ "$OPTION" == "2" ]; } || { [ "$HAS_LOCAL_CONFIG" = false ] && [ "$OPTION" == "1" ]; }; then
     echo "Installing git aliases globally..."
 
     git config --global alias.st "status -s"
